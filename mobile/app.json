@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "OcuScan",
+    "slug": "ocuscan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ocuscan.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E3F1F5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.ocuscan.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "OcuScan needs access to your photos to upload a retina image.",
+          "cameraPermission": "OcuScan needs the camera to capture a retina image.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "ocuscan"
+  }
+}

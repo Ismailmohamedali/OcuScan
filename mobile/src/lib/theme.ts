@@ -1,0 +1,32 @@
+export const colors = {
+  primary: '#0B6E8A',
+  primaryDark: '#084E63',
+  primarySoft: '#E3F1F5',
+  ink: '#10242F',
+  muted: '#5E7380',
+  border: '#DCE6EB',
+  bg: '#F4F8FA',
+  card: '#FFFFFF',
+  danger: '#C8463D',
+  dangerSoft: '#FBE9E7',
+  success: '#2E8B57',
+  successSoft: '#E5F4EC',
+  warning: '#C77A12',
+  warningSoft: '#FDF1DF',
+};
+
+export const labelColors: Record<string, string> = {
+  Normal: '#2E8B57',
+  'Diabetic Retinopathy': '#D9822B',
+  Glaucoma: '#3566C9',
+  Cataract: '#8A57C9',
+};
+
+export const statusStyle = {
+  pending: { label: 'Waiting for doctor', color: colors.warning, bg: colors.warningSoft },
+  confirmed: { label: 'Reviewed by doctor', color: colors.success, bg: colors.successSoft },
+  rejected: { label: 'Rejected', color: colors.danger, bg: colors.dangerSoft },
+} as const;
+
+export const radius = { sm: 8, md: 14, lg: 20 };
+export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };

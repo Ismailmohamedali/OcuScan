@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+backend/*.db
+backend/media/*
+!backend/media/.gitkeep
+backend/models/*.keras
+# Node / Expo
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/expo-env.d.ts
+# misc
+.DS_Store
+.node/
+backend.log
