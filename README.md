@@ -1,6 +1,6 @@
 # OcuScan
 
-AI-assisted ocular disease screening from fundus images — mobile application.
+AI-assisted eye disease screening — mobile application.
 
 Two kinds of eye photo are supported, each with its own deep-learning model:
 
