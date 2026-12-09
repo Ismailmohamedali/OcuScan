@@ -72,5 +72,5 @@ eas build -p android --profile preview
 
 ## Deployment
 
-- **Backend** — Hugging Face Space (Docker). Create a Space with the files in `deploy/huggingface/`; it builds the API from this repository.
-- **Web app** — GitHub Pages via `.github/workflows/pages.yml`. Set the repository variable `API_URL` to the Space URL and select **GitHub Actions** as the Pages source.
+- **Backend** — Render (free web service), defined in `render.yaml`. Create it from the dashboard with **New → Blueprint** and this repository; set `ADMIN_PASSWORD` when prompted.
+- **Web app** — GitHub Pages via `.github/workflows/pages.yml`. Set the repository variable `API_URL` to the Render service URL and select **GitHub Actions** as the Pages source.
