@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { getItem, removeItem, setItem } from './storage';
-import type { Role, Scan, ScanStatus, Stats, User } from './types';
+import type { ModelInfo, Role, Scan, ScanStatus, ScanType, Stats, User } from './types';
 
 const TOKEN_KEY = 'ocuscan.token';
 const SERVER_KEY = 'ocuscan.server';
@@ -96,7 +96,7 @@ const json = (method: string, body?: unknown): RequestInit => ({ method, body: b
 type AuthResponse = { access_token: string; user: User };
 
 export const api = {
-  health: () => request<{ status: string; model: Stats['model'] }>('/'),
+  health: () => request<{ status: string; model: ModelInfo; models: Record<ScanType, ModelInfo> }>('/'),
 
   login: (email: string, password: string) => request<AuthResponse>('/auth/login', json('POST', { email, password })),
   register: (body: { name: string; email: string; password: string; age?: number; medical_history?: string }) =>
@@ -105,7 +105,7 @@ export const api = {
   updateMe: (body: Partial<Pick<User, 'name' | 'age' | 'phone' | 'medical_history'>>) =>
     request<User>('/auth/me', json('PATCH', body)),
 
-  uploadScan: async (image: { uri: string; mimeType?: string | null; fileName?: string | null }, eye: string, notes?: string) => {
+  uploadScan: async (image: { uri: string; mimeType?: string | null; fileName?: string | null }, scanType: ScanType, eye: string, notes?: string) => {
     const form = new FormData();
     const name = image.fileName || 'retina.jpg';
     const type = image.mimeType || 'image/jpeg';
@@ -115,6 +115,7 @@ export const api = {
     } else {
       form.append('image', { uri: image.uri, name, type } as unknown as Blob);
     }
+    form.append('scan_type', scanType);
     form.append('eye', eye);
     if (notes) form.append('notes', notes);
     return request<Scan>('/scans', { method: 'POST', body: form });

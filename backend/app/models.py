@@ -46,6 +46,7 @@ class Scan(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    scan_type: Mapped[str] = mapped_column(String(20), default="fundus", index=True)
     eye: Mapped[str] = mapped_column(String(10), default="unknown")
     image_file: Mapped[str] = mapped_column(String(255))
     heatmap_file: Mapped[str | None] = mapped_column(String(255), nullable=True)

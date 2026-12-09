@@ -172,6 +172,76 @@ DISEASE_INFO = {
             ],
         },
     },
+    "Conjunctivitis": {
+        "urgency": "routine",
+        "en": {
+            "summary": "Signs consistent with conjunctivitis (pink eye): inflammation of the thin layer covering the white of the eye.",
+            "recommendation": ("See a doctor, especially if there is pain, a lot of discharge or blurred vision. "
+                               "Bacterial and allergic types need different treatment."),
+            "prevention": [
+                "Wash your hands often and avoid touching or rubbing your eyes.",
+                "Don't share towels, pillows or eye make-up.",
+                "Stop wearing contact lenses until the eye is completely better.",
+                "Seek urgent care for severe pain, light sensitivity or reduced vision.",
+            ],
+        },
+        "ar": {
+            "summary": "علامات تشير إلى التهاب الملتحمة (الرمد)، وهو التهاب الغشاء الرقيق الذي يغطي بياض العين.",
+            "recommendation": ("راجع الطبيب، خاصة مع وجود ألم أو إفرازات كثيرة أو زغللة. "
+                               "الرمد البكتيري والتحسسي لهم علاج مختلف."),
+            "prevention": [
+                "اغسل يديك باستمرار وتجنّب لمس العين أو فركها.",
+                "لا تشارك المناشف أو المخدات أو أدوات تجميل العين.",
+                "أوقف العدسات اللاصقة حتى تتحسن العين تماماً.",
+                "توجّه للطوارئ عند ألم شديد أو حساسية للضوء أو ضعف في النظر.",
+            ],
+        },
+    },
+    "Uveitis": {
+        "urgency": "urgent",
+        "en": {
+            "summary": "Signs consistent with uveitis: inflammation inside the eye that can threaten vision.",
+            "recommendation": ("See an ophthalmologist as soon as possible — ideally within 24 hours. "
+                               "Uveitis needs prompt treatment to prevent complications."),
+            "prevention": [
+                "Don't use steroid or 'redness-relief' eye drops without a prescription.",
+                "Protect your eyes from bright light if they are sensitive.",
+                "Tell your doctor about joint pain, skin rashes or other symptoms — uveitis can be linked to other conditions.",
+            ],
+        },
+        "ar": {
+            "summary": "علامات تشير إلى التهاب القزحية (التهاب داخل العين) وقد يؤثر على النظر.",
+            "recommendation": "راجع طبيب عيون في أسرع وقت، ويفضّل خلال 24 ساعة، لأن التهاب القزحية يحتاج علاجاً سريعاً لتجنّب المضاعفات.",
+            "prevention": [
+                "لا تستخدم قطرات كورتيزون أو قطرات إزالة الاحمرار بدون وصفة طبيب.",
+                "احمِ عينك من الضوء القوي إذا كانت حساسة.",
+                "أخبر طبيبك عن أي آلام في المفاصل أو طفح جلدي، لأن التهاب القزحية قد يرتبط بأمراض أخرى.",
+            ],
+        },
+    },
+    "Eyelid Drooping": {
+        "urgency": "routine",
+        "en": {
+            "summary": "Signs of a drooping upper eyelid (ptosis).",
+            "recommendation": ("See an ophthalmologist to find the cause. If the drooping started suddenly, "
+                               "especially with double vision, headache or weakness, seek emergency care."),
+            "prevention": [
+                "Check whether the eyelid covers your pupil or blocks part of your vision.",
+                "Children with a drooping eyelid should be checked early to protect their vision.",
+                "Seek urgent care for sudden drooping with other new symptoms.",
+            ],
+        },
+        "ar": {
+            "summary": "علامات ارتخاء في الجفن العلوي.",
+            "recommendation": ("راجع طبيب عيون لمعرفة السبب. إذا حدث الارتخاء فجأة، خاصة مع رؤية مزدوجة "
+                               "أو صداع أو ضعف، توجّه للطوارئ فوراً."),
+            "prevention": [
+                "لاحظ إذا كان الجفن يغطي البؤبؤ أو يحجب جزءاً من الرؤية.",
+                "الأطفال المصابون بارتخاء الجفن يحتاجون كشفاً مبكراً لحماية نظرهم.",
+                "توجّه للطوارئ عند ارتخاء مفاجئ مع أعراض جديدة أخرى.",
+            ],
+        },
+    },
     "Other": {
         "urgency": "soon",
         "en": {

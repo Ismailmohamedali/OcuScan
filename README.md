@@ -2,7 +2,14 @@
 
 AI-assisted ocular disease screening from fundus images — mobile application.
 
-Patients upload a retina (fundus) photo from the app. A deep-learning model classifies it into the eight ODIR-5K categories — **Normal**, **Diabetic Retinopathy**, **Glaucoma**, **Cataract**, **Age-related Macular Degeneration**, **Hypertensive Retinopathy**, **Pathological Myopia** and **Other abnormalities** — and produces a **Grad-CAM** heatmap. A doctor then reviews, confirms or corrects the result, and the patient sees the final diagnosis with recommendations.
+Two kinds of eye photo are supported, each with its own deep-learning model:
+
+| Scan type | Photo | Conditions |
+|---|---|---|
+| **External** | Close-up photo of the eye from a phone camera | Normal, Conjunctivitis, Uveitis, Cataract, Eyelid Drooping |
+| **Fundus** | Retina photo from an eye-clinic fundus camera | Normal, Diabetic Retinopathy, Glaucoma, Cataract, Age-related Macular Degeneration, Hypertensive Retinopathy, Pathological Myopia, Other abnormalities |
+
+Each result includes a **Grad-CAM** heatmap. A doctor then reviews, confirms or corrects the result, and the patient sees the final diagnosis with recommendations.
 
 The app is fully bilingual (**Arabic / English**) with right-to-left layout; the API returns medical guidance and error messages in the language sent in `Accept-Language`.
 
@@ -18,8 +25,8 @@ OcuScan/
 ## 1. Train the model
 
 1. Open `ai/OcuScan_Training.ipynb` in Google Colab and select a **T4 GPU** runtime.
-2. Run all cells.
-3. Copy the exported `ocuscan_model.keras` and `model_meta.json` into `backend/models/`.
+2. Set `TASK` to `"fundus"` or `"external"` and run all cells (once per task).
+3. Copy the exported `ocuscan_model.keras` and `model_meta.json` into `backend/models/fundus/` or `backend/models/external/`.
 4. Install TensorFlow on the server: `pip install -r requirements-ml.txt`.
 
 Without a trained model the API runs in **demo mode** and every result is flagged as such.
@@ -67,7 +74,7 @@ eas build -p android --profile preview
 | Layer | Technology |
 |---|---|
 | Model | TensorFlow / Keras, transfer learning (EfficientNetB0, VGG19, ResNet50), Grad-CAM |
-| Dataset | ODIR-5K |
+| Datasets | ODIR-5K (fundus); Eye Diseases Image Dataset, Mendeley Data, DOI 10.17632/n9zp473wfw.2 (external) |
 | Backend | FastAPI, SQLAlchemy, SQLite / PostgreSQL |
 | Security | JWT, bcrypt, role-based access control, HMAC-signed media URLs |
 | Mobile | React Native, Expo, Expo Router, TypeScript |

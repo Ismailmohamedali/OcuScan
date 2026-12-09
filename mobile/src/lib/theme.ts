@@ -23,6 +23,9 @@ export const labelColors: Record<string, string> = {
   AMD: '#C2410C',
   'Hypertensive Retinopathy': '#B83280',
   'Pathological Myopia': '#0E7490',
+  Conjunctivitis: '#DC2626',
+  Uveitis: '#BE123C',
+  'Eyelid Drooping': '#0D9488',
   Other: '#64748B',
 };
 

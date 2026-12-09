@@ -70,6 +70,7 @@ class PersonBrief(BaseModel):
 
 class ScanOut(BaseModel):
     id: int
+    scan_type: str
     eye: str
     image_url: str
     heatmap_url: str | None
@@ -105,4 +106,5 @@ class StatsOut(BaseModel):
     scans_total: int
     scans_by_status: dict[str, int]
     scans_by_label: dict[str, int]
-    model: dict
+    scans_by_type: dict[str, int]
+    models: dict

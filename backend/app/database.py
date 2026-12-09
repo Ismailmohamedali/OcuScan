@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
@@ -18,3 +18,10 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def upgrade_schema():
+    columns = {c["name"] for c in inspect(engine).get_columns("scans")}
+    if "scan_type" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE scans ADD COLUMN scan_type VARCHAR(20) NOT NULL DEFAULT 'fundus'"))

@@ -37,6 +37,7 @@ def read_image(raw: bytes) -> Image.Image:
 @router.post("", response_model=ScanOut, status_code=201)
 async def create_scan(
     image: UploadFile = File(..., description="Fundus (retina) photo"),
+    scan_type: str = Form("fundus", pattern="^(fundus|external)$"),
     eye: str = Form("unknown", pattern="^(left|right|unknown)$"),
     notes: str | None = Form(None, max_length=2000),
     user: User = Depends(require_role(Role.patient)),
@@ -44,14 +45,14 @@ async def create_scan(
     lang: str = Depends(get_lang),
 ):
     img = read_image(await image.read())
-    result = get_predictor().predict(img)
+    result = get_predictor(scan_type).predict(img)
 
     image_name = f"{uuid.uuid4().hex}.jpg"
     heatmap_name = f"{uuid.uuid4().hex}.jpg"
     img.save(settings.MEDIA_DIR / image_name, "JPEG", quality=92)
     make_overlay(img, result.heatmap).save(settings.MEDIA_DIR / heatmap_name, "JPEG", quality=90)
 
-    scan = Scan(patient_id=user.id, eye=eye, image_file=image_name, heatmap_file=heatmap_name,
+    scan = Scan(patient_id=user.id, scan_type=scan_type, eye=eye, image_file=image_name, heatmap_file=heatmap_name,
                 predicted_label=result.label, confidence=round(result.confidence, 4),
                 probabilities=result.probabilities, model_version=result.model_version,
                 patient_notes=notes)

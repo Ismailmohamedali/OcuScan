@@ -14,6 +14,7 @@ import type { Scan } from '@/lib/types';
 const urgencyText = {
   routine: { key: 'urgencyRoutine', kind: 'info' },
   soon: { key: 'urgencySoon', kind: 'warning' },
+  urgent: { key: 'urgencyUrgent', kind: 'error' },
 } as const;
 
 export default function ScanResult() {
@@ -42,7 +43,7 @@ export default function ScanResult() {
 
       <Card>
         <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-          <Text style={s.muted}>{formatDate(scan.created_at, lang)}</Text>
+          <Text style={s.muted}>{t(scan.scan_type === 'external' ? 'typeExternalShort' : 'typeFundusShort')} · {formatDate(scan.created_at, lang)}</Text>
           <StatusBadge status={scan.status} />
         </Row>
         <Text style={s.resultLabel}>{scan.status === 'confirmed' ? t('diagnosisReviewed') : t('aiResult')}</Text>

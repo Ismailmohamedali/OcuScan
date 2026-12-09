@@ -9,8 +9,13 @@ from PIL import Image
 
 log = logging.getLogger("ocuscan.ml")
 
-DEFAULT_CLASSES = ["Normal", "Diabetic Retinopathy", "Glaucoma", "Cataract",
-                   "AMD", "Hypertensive Retinopathy", "Pathological Myopia", "Other"]
+TASKS = ("fundus", "external")
+
+DEFAULT_CLASSES = {
+    "fundus": ["Normal", "Diabetic Retinopathy", "Glaucoma", "Cataract",
+               "AMD", "Hypertensive Retinopathy", "Pathological Myopia", "Other"],
+    "external": ["Normal", "Conjunctivitis", "Uveitis", "Cataract", "Eyelid Drooping"],
+}
 
 
 @dataclass
@@ -41,10 +46,11 @@ def make_overlay(image: Image.Image, heatmap: np.ndarray, alpha: float = 0.6) ->
 
 
 class Predictor:
-    def __init__(self, model_dir: Path):
+    def __init__(self, model_dir: Path, task: str = "fundus"):
+        self.task = task
         self.model_dir = Path(model_dir)
         self.model = None
-        self.meta = {"arch": "demo", "img_size": 224, "class_names": DEFAULT_CLASSES}
+        self.meta = {"arch": "demo", "img_size": 224, "class_names": DEFAULT_CLASSES[task]}
         self._load()
 
     @property
@@ -57,17 +63,17 @@ class Predictor:
 
     @property
     def version(self) -> str:
-        return "demo" if self.is_demo else f"{self.meta['arch']}-v1"
+        return "demo" if self.is_demo else f"{self.task}-{self.meta['arch']}-v1"
 
     def info(self) -> dict:
-        return {"mode": "demo" if self.is_demo else "real", "version": self.version,
+        return {"task": self.task, "mode": "demo" if self.is_demo else "real", "version": self.version,
                 "classes": self.class_names, "test_metrics": self.meta.get("test_metrics")}
 
     def _load(self):
         model_path = self.model_dir / "ocuscan_model.keras"
         meta_path = self.model_dir / "model_meta.json"
         if not (model_path.exists() and meta_path.exists()):
-            log.warning("No trained model in %s → running in DEMO mode", self.model_dir)
+            log.warning("No trained %s model in %s → running in DEMO mode", self.task, self.model_dir)
             return
         import keras
         self.meta = json.loads(meta_path.read_text())
@@ -121,12 +127,24 @@ class Predictor:
             heatmap=cam / cam.max(), model_version=self.version, is_demo=True)
 
 
-_predictor: Predictor | None = None
+_predictors: dict[str, Predictor] = {}
 
 
-def get_predictor() -> Predictor:
-    global _predictor
-    if _predictor is None:
+def model_dir_for(task: str, base: Path) -> Path:
+    base = Path(base)
+    if task == "fundus" and (base / "ocuscan_model.keras").exists():
+        return base
+    return base / task
+
+
+def get_predictor(task: str = "fundus") -> Predictor:
+    if task not in TASKS:
+        raise ValueError(f"Unknown task {task}")
+    if task not in _predictors:
         from ..config import settings
-        _predictor = Predictor(settings.MODEL_DIR)
-    return _predictor
+        _predictors[task] = Predictor(model_dir_for(task, settings.MODEL_DIR), task)
+    return _predictors[task]
+
+
+def all_models_info() -> dict:
+    return {task: get_predictor(task).info() for task in TASKS}

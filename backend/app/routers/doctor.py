@@ -46,7 +46,7 @@ def review_scan(scan_id: int, body: ReviewIn, doctor: User = Depends(doctor_only
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Scan not found")
     if body.decision == ScanStatus.pending:
         raise HTTPException(422, "Decision must be confirmed or rejected")
-    if body.final_label and body.final_label not in get_predictor().class_names:
+    if body.final_label and body.final_label not in get_predictor(scan.scan_type).class_names:
         raise HTTPException(422, "Unknown diagnosis label")
 
     scan.status = body.decision

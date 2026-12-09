@@ -30,7 +30,8 @@ export default function Dashboard() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!stats) return error ? <Screen><Banner kind="error" text={error} /></Screen> : <Loading />;
-  const m = stats.model;
+  const models = Object.values(stats.models);
+  const classes = Array.from(new Set(models.flatMap((m) => m.classes)));
 
   return (
     <Screen refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }}>
@@ -50,7 +51,7 @@ export default function Dashboard() {
 
       <SectionLabel>{t('distribution')}</SectionLabel>
       <Card>
-        {m.classes.map((c) => {
+        {classes.map((c) => {
           const n = stats.scans_by_label[c] ?? 0;
           const share = stats.scans_total ? n / stats.scans_total : 0;
           return (
@@ -63,17 +64,20 @@ export default function Dashboard() {
       </Card>
 
       <SectionLabel>{t('aiModel')}</SectionLabel>
-      <Card>
-        {m.mode === 'demo' ? (
-          <Banner kind="warning" text={t('demoModelBanner')} />
-        ) : null}
-        <Text style={s.label}>{t('version', { v: m.version })}</Text>
-        {m.test_metrics ? (
-          <Text style={[s.label, { marginTop: 6 }]}>
-            {t('metrics', { a: pct(m.test_metrics.accuracy), f: pct(m.test_metrics.macro_f1), auc: m.test_metrics.macro_auc?.toFixed(3) ?? '-' })}
+      {models.map((m) => (
+        <Card key={m.task}>
+          <Text style={[s.label, { fontWeight: '700', marginBottom: 6 }]}>
+            {t(m.task === 'external' ? 'typeExternal' : 'typeFundus')} · {stats.scans_by_type[m.task] ?? 0}
           </Text>
-        ) : null}
-      </Card>
+          {m.mode === 'demo' ? <Banner kind="warning" text={t('demoModelBanner')} /> : null}
+          <Text style={s.label}>{t('version', { v: m.version })}</Text>
+          {m.test_metrics ? (
+            <Text style={[s.label, { marginTop: 6 }]}>
+              {t('metrics', { a: pct(m.test_metrics.accuracy), f: pct(m.test_metrics.macro_f1), auc: m.test_metrics.macro_auc?.toFixed(3) ?? '-' })}
+            </Text>
+          ) : null}
+        </Card>
+      ))}
     </Screen>
   );
 }

@@ -38,7 +38,7 @@ export function ScanListItem({ scan, onPress, showPatient }: { scan: Scan; onPre
           {showPatient ? `${scan.patient.name}${scan.patient.age ? `, ${scan.patient.age}` : ''}` : t(eyeKey(scan.eye))}
         </Text>
         <LabelPill label={label} />
-        <Text style={s.itemMeta}>{formatDate(scan.created_at, lang)} · {t('aiShort', { p: pct(scan.confidence) })}</Text>
+        <Text style={s.itemMeta}>{t(scan.scan_type === 'external' ? 'typeExternalShort' : 'typeFundusShort')} · {formatDate(scan.created_at, lang)} · {t('aiShort', { p: pct(scan.confidence) })}</Text>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 8 }}>
         <StatusBadge status={scan.status} />

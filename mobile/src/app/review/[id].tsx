@@ -56,7 +56,7 @@ export default function Review() {
             <Text style={s.patient}>{scan.patient.name}{scan.patient.age ? `, ${t('years', { n: scan.patient.age })}` : ''}</Text>
             <StatusBadge status={scan.status} />
           </Row>
-          <Text style={s.muted}>{t(eyeKey(scan.eye))} · {formatDate(scan.created_at, lang)}</Text>
+          <Text style={s.muted}>{t(scan.scan_type === 'external' ? 'typeExternalShort' : 'typeFundusShort')} · {t(eyeKey(scan.eye))} · {formatDate(scan.created_at, lang)}</Text>
           <SectionLabel>{t('medicalHistory')}</SectionLabel>
           <Text style={s.body}>{scan.patient_medical_history || t('notProvided')}</Text>
           {scan.patient_notes ? (

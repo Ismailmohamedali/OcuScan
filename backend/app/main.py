@@ -9,9 +9,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import select
 
 from .config import settings
-from .database import Base, SessionLocal, engine
+from .database import Base, SessionLocal, engine, upgrade_schema
 from .i18n import FIELD_ERRORS_AR, get_lang, translate
-from .ml.predictor import get_predictor
+from .ml.predictor import TASKS, all_models_info, get_predictor
 from .models import Role, User
 from .routers import admin, auth, doctor, scans
 from .security import hash_password, verify_media_signature
@@ -31,8 +31,10 @@ def create_first_admin():
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    upgrade_schema()
     create_first_admin()
-    get_predictor()
+    for task in TASKS:
+        get_predictor(task)
     yield
 
 
@@ -67,7 +69,7 @@ app.include_router(admin.router)
 
 @app.get("/", tags=["System"])
 def health():
-    return {"status": "ok", "model": get_predictor().info()}
+    return {"status": "ok", "model": get_predictor("fundus").info(), "models": all_models_info()}
 
 
 @app.get("/media/{filename}", include_in_schema=False)

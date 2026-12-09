@@ -1,5 +1,14 @@
 export type Role = 'patient' | 'doctor' | 'admin';
 export type ScanStatus = 'pending' | 'confirmed' | 'rejected';
+export type ScanType = 'fundus' | 'external';
+
+export interface ModelInfo {
+  task: ScanType;
+  mode: 'demo' | 'real';
+  version: string;
+  classes: string[];
+  test_metrics?: Record<string, number> | null;
+}
 
 export interface User {
   id: number;
@@ -21,6 +30,7 @@ export interface PersonBrief {
 
 export interface Scan {
   id: number;
+  scan_type: ScanType;
   eye: 'left' | 'right' | 'unknown';
   image_url: string;
   heatmap_url: string | null;
@@ -47,5 +57,6 @@ export interface Stats {
   scans_total: number;
   scans_by_status: Record<string, number>;
   scans_by_label: Record<string, number>;
-  model: { mode: 'demo' | 'real'; version: string; classes: string[]; test_metrics?: Record<string, number> | null };
+  scans_by_type: Record<string, number>;
+  models: Record<ScanType, ModelInfo>;
 }

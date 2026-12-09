@@ -8,6 +8,7 @@ def scan_to_out(scan: Scan, for_doctor: bool = False, lang: str = "en") -> ScanO
     label_for_info = scan.final_label or scan.predicted_label
     data = dict(
         id=scan.id,
+        scan_type=scan.scan_type,
         eye=scan.eye,
         image_url=signed_media_url(scan.image_file),
         heatmap_url=signed_media_url(scan.heatmap_file),

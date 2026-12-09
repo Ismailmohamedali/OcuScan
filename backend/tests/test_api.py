@@ -169,3 +169,35 @@ def test_arabic_errors(client):
     msgs = [d["msg"] for d in r.json()["detail"]]
     assert "البريد الإلكتروني غير صحيح" in msgs and "كلمة المرور يجب ألا تقل عن 8 أحرف" in msgs
     assert client.get("/auth/me", headers={"Accept-Language": "ar"}).json()["detail"] == "يجب تسجيل الدخول أولاً"
+
+
+def test_external_eye_scan(client, tokens):
+    r = client.post("/scans", headers=auth(tokens["patient"]),
+                    files={"image": ("eye.jpg", fake_fundus((230, 190, 170)), "image/jpeg")},
+                    data={"scan_type": "external", "eye": "right"})
+    assert r.status_code == 201, r.text
+    scan = r.json()
+    assert scan["scan_type"] == "external"
+    assert set(scan["probabilities"]) == {"Normal", "Conjunctivitis", "Uveitis", "Cataract", "Eyelid Drooping"}
+    assert client.post("/scans", headers=auth(tokens["patient"]),
+                       files={"image": ("eye.jpg", fake_fundus(), "image/jpeg")},
+                       data={"scan_type": "xray"}).status_code == 422
+    stats_models = client.get("/").json()["models"]
+    assert set(stats_models) == {"fundus", "external"}
+
+
+def test_schema_upgrade_adds_scan_type(tmp_path):
+    import sqlalchemy as sa
+    from app import database
+    old = sa.create_engine(f"sqlite:///{tmp_path}/old.db")
+    with old.begin() as conn:
+        conn.execute(sa.text("CREATE TABLE scans (id INTEGER PRIMARY KEY, eye VARCHAR(10))"))
+        conn.execute(sa.text("INSERT INTO scans (id, eye) VALUES (1, 'left')"))
+    original = database.engine
+    database.engine = old
+    try:
+        database.upgrade_schema()
+    finally:
+        database.engine = original
+    with old.connect() as conn:
+        assert conn.execute(sa.text("SELECT scan_type FROM scans")).scalar() == "fundus"

@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..ml.predictor import get_predictor
+from ..ml.predictor import all_models_info
 from ..models import Role, Scan, User
 from ..schemas import AdminUserCreate, AdminUserUpdate, StatsOut, UserOut
 from ..security import hash_password, require_role
@@ -72,5 +72,6 @@ def stats(_: User = Depends(admin_only), db: Session = Depends(get_db)):
         scans_total=db.scalar(select(func.count(Scan.id))) or 0,
         scans_by_status=grouped(Scan.status),
         scans_by_label=grouped(Scan.predicted_label),
-        model=get_predictor().info(),
+        scans_by_type=grouped(Scan.scan_type),
+        models=all_models_info(),
     )
