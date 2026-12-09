@@ -2,7 +2,9 @@
 
 AI-assisted ocular disease screening from fundus images — mobile application.
 
-Patients upload a retina (fundus) photo from the app. A deep-learning model classifies it as **Normal**, **Diabetic Retinopathy**, **Glaucoma** or **Cataract** and produces a **Grad-CAM** heatmap. A doctor then reviews, confirms or corrects the result, and the patient sees the final diagnosis with recommendations.
+Patients upload a retina (fundus) photo from the app. A deep-learning model classifies it into the eight ODIR-5K categories — **Normal**, **Diabetic Retinopathy**, **Glaucoma**, **Cataract**, **Age-related Macular Degeneration**, **Hypertensive Retinopathy**, **Pathological Myopia** and **Other abnormalities** — and produces a **Grad-CAM** heatmap. A doctor then reviews, confirms or corrects the result, and the patient sees the final diagnosis with recommendations.
+
+The app is fully bilingual (**Arabic / English**) with right-to-left layout; the API returns medical guidance and error messages in the language sent in `Accept-Language`.
 
 ## Project structure
 

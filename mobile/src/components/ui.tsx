@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useI18n } from '@/lib/i18n';
 import { colors, radius, space } from '@/lib/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -123,7 +124,6 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.sm }, style]}>{children}</View>;
 }
 
-/** Segmented choice, e.g. Left eye / Right eye */
 export function Segmented<T extends string>({ options, value, onChange }: {
   options: { value: T; label: string }[]; value: T; onChange: (v: T) => void;
 }) {
@@ -135,6 +135,17 @@ export function Segmented<T extends string>({ options, value, onChange }: {
         </Pressable>
       ))}
     </View>
+  );
+}
+
+export function LangToggle() {
+  const { lang, setLang } = useI18n();
+  return (
+    <Segmented
+      value={lang}
+      onChange={setLang}
+      options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]}
+    />
   );
 }
 

@@ -3,12 +3,14 @@ import { Text } from 'react-native';
 
 import { api, getServerUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { colors } from '@/lib/theme';
 
-import { Banner, Button, Card, Input, Screen, SectionLabel, Title } from './ui';
+import { Banner, Button, Card, Input, LangToggle, Screen, SectionLabel, Title } from './ui';
 
 export function ProfileView() {
   const { user, setUser, logout } = useAuth();
+  const { t } = useI18n();
   const [name, setName] = useState(user?.name ?? '');
   const [age, setAge] = useState(user?.age ? String(user.age) : '');
   const [history, setHistory] = useState(user?.medical_history ?? '');
@@ -27,7 +29,7 @@ export function ProfileView() {
         ...(isPatient ? { age: age ? Number(age) : null, medical_history: history.trim() || null } : {}),
       });
       setUser(updated);
-      setMsg({ kind: 'info', text: 'Saved.' });
+      setMsg({ kind: 'info', text: t('saved') });
     } catch (e) {
       setMsg({ kind: 'error', text: (e as Error).message });
     } finally {
@@ -37,30 +39,30 @@ export function ProfileView() {
 
   return (
     <Screen>
-      <Title sub={`${user.email} · ${user.role}`}>{user.name}</Title>
+      <Title sub={`${user.email} · ${t(`role_${user.role}`)}`}>{user.name}</Title>
       {msg ? <Banner kind={msg.kind} text={msg.text} /> : null}
       <Card>
-        <Input label="Full name" value={name} onChangeText={setName} />
+        <Input label={t('fullName')} value={name} onChangeText={setName} />
         {isPatient ? (
           <>
-            <Input label="Age" value={age} onChangeText={(t) => setAge(t.replace(/\D/g, ''))} keyboardType="number-pad" />
+            <Input label={t('age')} value={age} onChangeText={(v) => setAge(v.replace(/\D/g, ''))} keyboardType="number-pad" />
             <Input
-              label="Medical history"
+              label={t('medicalHistory')}
               value={history}
               onChangeText={setHistory}
               multiline
-              placeholder="e.g. Diabetes for 8 years, high blood pressure, previous eye surgery…"
+              placeholder={t('historyLongPlaceholder')}
             />
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: -8, marginBottom: 12 }}>
-              Your doctor sees this when reviewing your scans.
-            </Text>
+            <Text style={{ color: colors.muted, fontSize: 13, marginTop: -8, marginBottom: 12 }}>{t('historyVisible')}</Text>
           </>
         ) : null}
-        <Button title="Save changes" onPress={save} loading={saving} />
+        <Button title={t('saveChanges')} onPress={save} loading={saving} />
       </Card>
-      <SectionLabel>Session</SectionLabel>
-      <Button title="Log out" variant="outline" icon="log-out-outline" onPress={logout} />
-      <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 16 }}>Server: {getServerUrl()}</Text>
+      <SectionLabel>{t('language')}</SectionLabel>
+      <LangToggle />
+      <SectionLabel>{t('session')}</SectionLabel>
+      <Button title={t('logOut')} variant="outline" icon="log-out-outline" onPress={logout} />
+      <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 16 }}>{t('serverLabel', { url: getServerUrl() })}</Text>
     </Screen>
   );
 }

@@ -5,9 +5,9 @@ export default function AdminLayout() {
     <TabsFor
       role="admin"
       tabs={[
-        { name: 'index', title: 'Dashboard', icon: 'stats-chart-outline' },
-        { name: 'users', title: 'Users', icon: 'people-outline' },
-        { name: 'profile', title: 'Account', icon: 'person-outline' },
+        { name: 'index', title: 'dashboard', icon: 'stats-chart-outline' },
+        { name: 'users', title: 'users', icon: 'people-outline' },
+        { name: 'profile', title: 'account', icon: 'person-outline' },
       ]}
     />
   );

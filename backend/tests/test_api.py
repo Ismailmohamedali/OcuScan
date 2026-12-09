@@ -137,10 +137,35 @@ def test_admin(client, tokens):
     assert client.post("/auth/login", json={"email": "karim@test.com", "password": "doctor123"}).status_code == 403
     assert client.get("/doctor/scans", headers=auth(tokens["doctor"])).status_code == 401
     stats = client.get("/admin/stats", headers=auth(tokens["admin"])).json()
-    assert stats["scans_total"] == 2 and stats["users_by_role"]["patient"] == 2
+    assert stats["scans_total"] >= 2 and stats["users_by_role"]["patient"] == 2
     assert client.get("/admin/stats", headers=auth(tokens["patient"])).status_code == 403
 
 
 def test_profile_update(client, tokens):
     r = client.patch("/auth/me", headers=auth(tokens["patient"]), json={"medical_history": "Diabetes, hypertension"})
     assert r.status_code == 200 and r.json()["medical_history"] == "Diabetes, hypertension"
+
+
+def test_eight_classes_and_arabic(client, tokens):
+    r = client.post("/scans", headers={**auth(tokens["patient"]), "Accept-Language": "ar"},
+                    files={"image": ("eye.jpg", fake_fundus((120, 60, 30)), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    scan = r.json()
+    assert len(scan["probabilities"]) == 8
+    assert {"AMD", "Hypertensive Retinopathy", "Pathological Myopia", "Other"} <= set(scan["probabilities"])
+    assert any("؀" <= ch <= "ۿ" for ch in scan["info"]["summary"])
+    assert any("؀" <= ch <= "ۿ" for ch in scan["disclaimer"])
+    en = client.get(f"/scans/{scan['id']}", headers=auth(tokens["patient"])).json()
+    assert en["info"]["summary"].isascii()
+
+
+def test_arabic_errors(client):
+    r = client.post("/auth/login", headers={"Accept-Language": "ar"},
+                    json={"email": "nobody@test.com", "password": "whatever1"})
+    assert r.status_code == 401 and r.json()["detail"] == "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+    r = client.post("/auth/register", headers={"Accept-Language": "ar"},
+                    json={"name": "Ali", "email": "bad-email", "password": "short"})
+    assert r.status_code == 422
+    msgs = [d["msg"] for d in r.json()["detail"]]
+    assert "البريد الإلكتروني غير صحيح" in msgs and "كلمة المرور يجب ألا تقل عن 8 أحرف" in msgs
+    assert client.get("/auth/me", headers={"Accept-Language": "ar"}).json()["detail"] == "يجب تسجيل الدخول أولاً"

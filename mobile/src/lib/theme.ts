@@ -20,12 +20,16 @@ export const labelColors: Record<string, string> = {
   'Diabetic Retinopathy': '#D9822B',
   Glaucoma: '#3566C9',
   Cataract: '#8A57C9',
+  AMD: '#C2410C',
+  'Hypertensive Retinopathy': '#B83280',
+  'Pathological Myopia': '#0E7490',
+  Other: '#64748B',
 };
 
 export const statusStyle = {
-  pending: { label: 'Waiting for doctor', color: colors.warning, bg: colors.warningSoft },
-  confirmed: { label: 'Reviewed by doctor', color: colors.success, bg: colors.successSoft },
-  rejected: { label: 'Rejected', color: colors.danger, bg: colors.dangerSoft },
+  pending: { color: colors.warning, bg: colors.warningSoft },
+  confirmed: { color: colors.success, bg: colors.successSoft },
+  rejected: { color: colors.danger, bg: colors.dangerSoft },
 } as const;
 
 export const radius = { sm: 8, md: 14, lg: 20 };

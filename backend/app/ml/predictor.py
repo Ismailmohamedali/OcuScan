@@ -9,7 +9,8 @@ from PIL import Image
 
 log = logging.getLogger("ocuscan.ml")
 
-DEFAULT_CLASSES = ["Normal", "Diabetic Retinopathy", "Glaucoma", "Cataract"]
+DEFAULT_CLASSES = ["Normal", "Diabetic Retinopathy", "Glaucoma", "Cataract",
+                   "AMD", "Hypertensive Retinopathy", "Pathological Myopia", "Other"]
 
 
 @dataclass

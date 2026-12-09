@@ -7,11 +7,13 @@ import { ScanListItem } from '@/components/scan';
 import { Banner, EmptyState, Screen, SectionLabel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { colors, radius, space } from '@/lib/theme';
 import type { Scan } from '@/lib/types';
 
 export default function PatientHome() {
   const { user } = useAuth();
+  const { t, isRTL } = useI18n();
   const [scans, setScans] = useState<Scan[]>([]);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -31,24 +33,24 @@ export default function PatientHome() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }}>
-      <Text style={s.hello}>Hello, {user?.name.split(' ')[0]} 👋</Text>
-      <Text style={s.helloSub}>Check your eye health in under a minute.</Text>
+      <Text style={s.hello}>{t('hello', { name: user?.name.split(' ')[0] ?? '' })}</Text>
+      <Text style={s.helloSub}>{t('helloSub')}</Text>
 
       <Pressable onPress={() => router.push('/scan/new')} style={({ pressed }) => [s.cta, pressed && { opacity: 0.9 }]}>
         <View style={s.ctaIcon}><Ionicons name="scan" size={30} color={colors.primary} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.ctaTitle}>New eye scan</Text>
-          <Text style={s.ctaText}>Upload or capture a retina (fundus) photo</Text>
+          <Text style={s.ctaTitle}>{t('newEyeScan')}</Text>
+          <Text style={s.ctaText}>{t('newEyeScanSub')}</Text>
         </View>
-        <Ionicons name="arrow-forward" size={22} color="#fff" />
+        <Ionicons name={isRTL ? 'arrow-back' : 'arrow-forward'} size={22} color="#fff" />
       </Pressable>
 
       {error ? <Banner kind="error" text={error} /> : null}
-      {pending > 0 ? <Banner text={`${pending} scan(s) waiting for a doctor's review.`} icon="hourglass-outline" /> : null}
+      {pending > 0 ? <Banner text={t('pendingBanner', { n: pending })} icon="hourglass-outline" /> : null}
 
-      <SectionLabel>Recent scans</SectionLabel>
+      <SectionLabel>{t('recentScans')}</SectionLabel>
       {scans.length === 0 ? (
-        <EmptyState icon="eye-outline" title="No scans yet" text="Your results will appear here." />
+        <EmptyState icon="eye-outline" title={t('noScans')} text={t('resultsAppear')} />
       ) : (
         scans.slice(0, 3).map((scan) => (
           <ScanListItem key={scan.id} scan={scan} onPress={() => router.push(`/scan/${scan.id}`)} />

@@ -20,6 +20,20 @@ function guessServerUrl(): string {
 
 let serverUrl = guessServerUrl();
 let token: string | null = null;
+let lang: 'en' | 'ar' = 'en';
+
+export const setApiLang = (l: 'en' | 'ar') => (lang = l);
+
+const clientMessages = {
+  en: {
+    unreachable: (url: string) => `Can't reach the server at ${url}. Is the backend running?`,
+    failed: (status: number) => `Request failed (${status})`,
+  },
+  ar: {
+    unreachable: (url: string) => `تعذّر الوصول إلى الخادم على ${url}. هل الخادم يعمل؟`,
+    failed: (status: number) => `فشل الطلب (${status})`,
+  },
+};
 
 export async function loadSaved() {
   serverUrl = (await getItem(SERVER_KEY)) || guessServerUrl();
@@ -40,8 +54,6 @@ export async function setToken(t: string | null) {
   if (t) await setItem(TOKEN_KEY, t);
   else await removeItem(TOKEN_KEY);
 }
-
-/** Image links from the API are relative ("/media/..."), so we add the server address. */
 export const mediaUrl = (path: string | null | undefined) => (path ? `${serverUrl}${path}` : undefined);
 
 export class ApiError extends Error {
@@ -56,13 +68,14 @@ export const setOnUnauthorized = (fn: () => void) => (onUnauthorized = fn);
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { ...(options.headers as Record<string, string>) };
   if (token) headers.Authorization = `Bearer ${token}`;
+  headers['Accept-Language'] = lang;
   if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
 
   let res: Response;
   try {
     res = await fetch(`${serverUrl}${path}`, { ...options, headers });
   } catch {
-    throw new ApiError(0, `Can't reach the server at ${serverUrl}. Is the backend running?`);
+    throw new ApiError(0, clientMessages[lang].unreachable(serverUrl));
   }
   if (res.status === 204) return undefined as T;
 
@@ -72,7 +85,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const detail = data?.detail;
     const message = Array.isArray(detail)
       ? detail.map((d: { msg: string }) => d.msg.replace(/^Value error, /, '')).join('\n')
-      : detail || `Request failed (${res.status})`;
+      : detail || clientMessages[lang].failed(res.status);
     throw new ApiError(res.status, message);
   }
   return data as T;

@@ -5,9 +5,9 @@ export default function DoctorLayout() {
     <TabsFor
       role="doctor"
       tabs={[
-        { name: 'index', title: 'Review queue', icon: 'list-outline' },
-        { name: 'reviewed', title: 'My reviews', icon: 'checkmark-done-outline' },
-        { name: 'profile', title: 'Account', icon: 'person-outline' },
+        { name: 'index', title: 'reviewQueue', icon: 'list-outline' },
+        { name: 'reviewed', title: 'myReviews', icon: 'checkmark-done-outline' },
+        { name: 'profile', title: 'account', icon: 'person-outline' },
       ]}
     />
   );

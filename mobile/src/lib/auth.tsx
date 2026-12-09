@@ -67,7 +67,5 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
   return ctx;
 }
-
-/** Each role has its own home screen. */
 export const homeFor = (role: User['role']) =>
   role === 'doctor' ? '/doctor' : role === 'admin' ? '/admin' : '/patient';

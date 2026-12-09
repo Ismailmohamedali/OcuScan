@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
+from ..i18n import get_lang
 from ..ml.predictor import get_predictor, make_overlay
 from ..models import Role, Scan, User
 from ..schemas import ScanOut
@@ -40,6 +41,7 @@ async def create_scan(
     notes: str | None = Form(None, max_length=2000),
     user: User = Depends(require_role(Role.patient)),
     db: Session = Depends(get_db),
+    lang: str = Depends(get_lang),
 ):
     img = read_image(await image.read())
     result = get_predictor().predict(img)
@@ -56,22 +58,24 @@ async def create_scan(
     db.add(scan)
     db.commit()
     db.refresh(scan)
-    return scan_to_out(scan)
+    return scan_to_out(scan, lang=lang)
 
 
 @router.get("/mine", response_model=list[ScanOut])
-def my_scans(user: User = Depends(require_role(Role.patient)), db: Session = Depends(get_db)):
+def my_scans(user: User = Depends(require_role(Role.patient)), db: Session = Depends(get_db),
+             lang: str = Depends(get_lang)):
     rows = db.scalars(select(Scan).where(Scan.patient_id == user.id)
                       .order_by(Scan.created_at.desc())).all()
-    return [scan_to_out(s) for s in rows]
+    return [scan_to_out(s, lang=lang) for s in rows]
 
 
 @router.get("/{scan_id}", response_model=ScanOut)
-def get_scan(scan_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_scan(scan_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db),
+             lang: str = Depends(get_lang)):
     scan = db.get(Scan, scan_id)
     if not scan or (user.role == Role.patient and scan.patient_id != user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Scan not found")
-    return scan_to_out(scan)
+    return scan_to_out(scan, lang=lang)
 
 
 @router.delete("/{scan_id}", status_code=204)

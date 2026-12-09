@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { RoleGate } from '@/components/RoleGate';
 import { Banner, Button, Card, Input, Screen, SectionLabel, Segmented } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import type { Role } from '@/lib/types';
 
 export default function NewUser() {
+  const { t } = useI18n();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [role, setRole] = useState<Role>('doctor');
   const [error, setError] = useState('');
@@ -14,7 +16,7 @@ export default function NewUser() {
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   async function submit() {
-    if (form.password.length < 8) return setError('Password must be at least 8 characters.');
+    if (form.password.length < 8) return setError(t('errPasswordLen'));
     setBusy(true);
     setError('');
     try {
@@ -31,13 +33,13 @@ export default function NewUser() {
     <RoleGate role="admin">
       <Screen>
         {error ? <Banner kind="error" text={error} /> : null}
-        <SectionLabel>Role</SectionLabel>
-        <Segmented value={role} onChange={setRole} options={[{ value: 'doctor', label: 'Doctor' }, { value: 'patient', label: 'Patient' }, { value: 'admin', label: 'Admin' }]} />
+        <SectionLabel>{t('role')}</SectionLabel>
+        <Segmented value={role} onChange={setRole} options={[{ value: 'doctor', label: t('role_doctor') }, { value: 'patient', label: t('role_patient') }, { value: 'admin', label: t('role_admin') }]} />
         <Card>
-          <Input label="Full name" value={form.name} onChangeText={set('name')} placeholder={role === 'doctor' ? 'Dr. …' : ''} />
-          <Input label="Email" value={form.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" />
-          <Input label="Temporary password" value={form.password} onChangeText={set('password')} secureTextEntry placeholder="At least 8 characters" />
-          <Button title="Create account" onPress={submit} loading={busy} />
+          <Input label={t('fullName')} value={form.name} onChangeText={set('name')} placeholder={role === 'doctor' ? t('doctorPlaceholder') : ''} />
+          <Input label={t('email')} value={form.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" />
+          <Input label={t('tempPassword')} value={form.password} onChangeText={set('password')} secureTextEntry placeholder={t('passwordHint')} />
+          <Button title={t('createAccount')} onPress={submit} loading={busy} />
         </Card>
       </Screen>
     </RoleGate>

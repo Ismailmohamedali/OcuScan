@@ -1,10 +1,10 @@
-from .disease_info import DISCLAIMER, info_for
+from .disease_info import disclaimer, info_for
 from .models import Scan
 from .schemas import PersonBrief, ScanDetailForDoctor, ScanOut
 from .security import signed_media_url
 
 
-def scan_to_out(scan: Scan, for_doctor: bool = False) -> ScanOut:
+def scan_to_out(scan: Scan, for_doctor: bool = False, lang: str = "en") -> ScanOut:
     label_for_info = scan.final_label or scan.predicted_label
     data = dict(
         id=scan.id,
@@ -24,8 +24,8 @@ def scan_to_out(scan: Scan, for_doctor: bool = False) -> ScanOut:
         created_at=scan.created_at,
         patient=PersonBrief.model_validate(scan.patient),
         doctor=PersonBrief.model_validate(scan.doctor) if scan.doctor else None,
-        info=info_for(label_for_info),
-        disclaimer=DISCLAIMER,
+        info=info_for(label_for_info, lang),
+        disclaimer=disclaimer(lang),
     )
     if for_doctor:
         return ScanDetailForDoctor(**data, patient_medical_history=scan.patient.medical_history)

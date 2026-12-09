@@ -5,9 +5,9 @@ export default function PatientLayout() {
     <TabsFor
       role="patient"
       tabs={[
-        { name: 'index', title: 'Home', icon: 'home-outline' },
-        { name: 'history', title: 'My scans', icon: 'time-outline' },
-        { name: 'profile', title: 'Profile', icon: 'person-outline' },
+        { name: 'index', title: 'home', icon: 'home-outline' },
+        { name: 'history', title: 'myScans', icon: 'time-outline' },
+        { name: 'profile', title: 'profile', icon: 'person-outline' },
       ]}
     />
   );

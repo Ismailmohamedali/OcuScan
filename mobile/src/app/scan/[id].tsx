@@ -6,77 +6,79 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LabelPill, ProbabilityBars, ScanImage, StatusBadge } from '@/components/scan';
 import { Banner, Button, Card, Loading, Row, Screen, SectionLabel } from '@/components/ui';
 import { api } from '@/lib/api';
-import { eyeLabel, formatDate, pct } from '@/lib/format';
+import { eyeKey, formatDate, pct } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import { colors, space } from '@/lib/theme';
 import type { Scan } from '@/lib/types';
 
-const urgencyText: Record<string, { text: string; kind: 'info' | 'warning' }> = {
-  routine: { text: 'Routine follow-up recommended', kind: 'info' },
-  soon: { text: 'Please see an eye doctor soon', kind: 'warning' },
-};
+const urgencyText = {
+  routine: { key: 'urgencyRoutine', kind: 'info' },
+  soon: { key: 'urgencySoon', kind: 'warning' },
+} as const;
 
 export default function ScanResult() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, lang, label: tr } = useI18n();
   const [scan, setScan] = useState<Scan | null>(null);
   const [error, setError] = useState('');
 
   useFocusEffect(useCallback(() => {
     api.scan(Number(id)).then(setScan).catch((e) => setError(e.message));
-  }, [id]));
+  }, [id, lang]));
 
   if (error) return <Screen><Banner kind="error" text={error} /></Screen>;
   if (!scan) return <Loading />;
 
   const label = scan.final_label ?? scan.predicted_label;
   const doctorChanged = scan.final_label && scan.final_label !== scan.predicted_label;
-  const urgency = urgencyText[scan.info.urgency] ?? urgencyText.soon;
+  const urgency = urgencyText[scan.info.urgency as keyof typeof urgencyText] ?? urgencyText.soon;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: `${eyeLabel(scan.eye)} · #${scan.id}` }} />
+      <Stack.Screen options={{ title: `${t(eyeKey(scan.eye))} · #${scan.id}` }} />
       {scan.is_demo ? (
-        <Banner kind="warning" text="DEMO MODE — the trained model isn't installed on the server yet, so this result is not real." />
+        <Banner kind="warning" text={t('demoBanner')} />
       ) : null}
 
       <Card>
         <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-          <Text style={s.muted}>{formatDate(scan.created_at)}</Text>
+          <Text style={s.muted}>{formatDate(scan.created_at, lang)}</Text>
           <StatusBadge status={scan.status} />
         </Row>
-        <Text style={s.resultLabel}>{scan.status === 'confirmed' ? 'Diagnosis (doctor reviewed)' : 'AI screening result'}</Text>
+        <Text style={s.resultLabel}>{scan.status === 'confirmed' ? t('diagnosisReviewed') : t('aiResult')}</Text>
         <LabelPill label={label} />
         <Text style={s.summary}>{scan.info.summary}</Text>
-        {scan.status !== 'rejected' ? <Text style={s.conf}>AI confidence: {pct(scan.confidence)}</Text> : null}
+        {scan.status !== 'rejected' ? <Text style={s.conf}>{t('aiConfidence', { p: pct(scan.confidence) })}</Text> : null}
       </Card>
 
       {scan.status === 'rejected' ? (
-        <Banner kind="error" text="A doctor rejected this scan (for example the image quality was too low). Please read the doctor's note and upload a new image." />
+        <Banner kind="error" text={t('rejectedBanner')} />
       ) : (
-        <Banner kind={urgency.kind} text={`${urgency.text}. ${scan.info.recommendation}`} icon="medkit-outline" />
+        <Banner kind={urgency.kind} text={`${t(urgency.key)}. ${scan.info.recommendation}`} icon="medkit-outline" />
       )}
 
       {scan.doctor_notes || scan.doctor ? (
         <Card style={{ borderColor: colors.primary }}>
           <Row style={{ marginBottom: 6 }}>
             <Ionicons name="person-circle-outline" size={22} color={colors.primary} />
-            <Text style={s.cardTitle}>{scan.doctor?.name ?? 'Doctor'}</Text>
+            <Text style={s.cardTitle}>{scan.doctor?.name ?? t('doctor')}</Text>
           </Row>
-          {doctorChanged ? <Text style={s.body}>Changed the AI result from “{scan.predicted_label}” to “{scan.final_label}”.</Text> : null}
-          <Text style={s.body}>{scan.doctor_notes || 'No notes.'}</Text>
+          {doctorChanged ? <Text style={s.body}>{t('doctorChanged', { from: tr(scan.predicted_label), to: tr(scan.final_label ?? '') })}</Text> : null}
+          <Text style={s.body}>{scan.doctor_notes || t('noNotes')}</Text>
         </Card>
       ) : scan.status === 'pending' ? (
-        <Banner text="A doctor will review this result. You'll see their notes here." icon="hourglass-outline" />
+        <Banner text={t('waitingDoctorBanner')} icon="hourglass-outline" />
       ) : null}
 
-      <SectionLabel>Image</SectionLabel>
+      <SectionLabel>{t('image')}</SectionLabel>
       <Card><ScanImage scan={scan} /></Card>
 
-      <SectionLabel>AI probabilities</SectionLabel>
+      <SectionLabel>{t('aiProbabilities')}</SectionLabel>
       <Card><ProbabilityBars probabilities={scan.probabilities} highlight={scan.predicted_label} /></Card>
 
       {scan.info.prevention.length ? (
         <>
-          <SectionLabel>Advice</SectionLabel>
+          <SectionLabel>{t('advice')}</SectionLabel>
           <Card>
             {scan.info.prevention.map((tip) => (
               <Row key={tip} style={{ alignItems: 'flex-start', marginBottom: 8 }}>
@@ -89,7 +91,7 @@ export default function ScanResult() {
       ) : null}
 
       <Text style={s.disclaimer}>{scan.disclaimer}</Text>
-      <Button title="Back to home" variant="ghost" onPress={() => router.dismissTo('/patient')} />
+      <Button title={t('backHome')} variant="ghost" onPress={() => router.dismissTo('/patient')} />
     </Screen>
   );
 }

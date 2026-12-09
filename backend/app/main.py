@@ -1,13 +1,16 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import select
 
 from .config import settings
 from .database import Base, SessionLocal, engine
+from .i18n import FIELD_ERRORS_AR, get_lang, translate
 from .ml.predictor import get_predictor
 from .models import Role, User
 from .routers import admin, auth, doctor, scans
@@ -37,6 +40,24 @@ app = FastAPI(title="OcuScan API", version="1.0.0", lifespan=lifespan,
               description="AI-assisted ocular disease screening from fundus images.")
 
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    detail = translate(exc.detail, get_lang(request)) if isinstance(exc.detail, str) else exc.detail
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    errors = exc.errors()
+    if get_lang(request) == "ar":
+        messages = []
+        for err in errors:
+            field = str(err.get("loc", [""])[-1])
+            messages.append({"loc": err.get("loc"), "msg": FIELD_ERRORS_AR.get(field, translate("Invalid input", "ar"))})
+        return JSONResponse({"detail": messages}, status_code=422)
+    return JSONResponse({"detail": [{"loc": e.get("loc"), "msg": e.get("msg")} for e in errors]}, status_code=422)
+
 
 app.include_router(auth.router)
 app.include_router(scans.router)

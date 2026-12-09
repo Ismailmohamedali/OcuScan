@@ -6,12 +6,14 @@ import { RoleGate } from '@/components/RoleGate';
 import { LabelPill, ProbabilityBars, ScanImage, StatusBadge } from '@/components/scan';
 import { Banner, Button, Card, Input, Loading, Row, Screen, SectionLabel } from '@/components/ui';
 import { api } from '@/lib/api';
-import { eyeLabel, formatDate, pct } from '@/lib/format';
+import { eyeKey, formatDate, pct } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import { colors, labelColors, radius, space } from '@/lib/theme';
 import type { Scan } from '@/lib/types';
 
 export default function Review() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, lang, label: tr } = useI18n();
   const [scan, setScan] = useState<Scan | null>(null);
   const [label, setLabel] = useState('');
   const [notes, setNotes] = useState('');
@@ -24,11 +26,11 @@ export default function Review() {
       setLabel(s.final_label ?? s.predicted_label);
       setNotes(s.doctor_notes ?? '');
     }).catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, lang]);
 
   async function submit(decision: 'confirmed' | 'rejected') {
     if (!scan) return;
-    if (decision === 'rejected' && !notes.trim()) return setError('Please write a note explaining why (the patient will see it).');
+    if (decision === 'rejected' && !notes.trim()) return setError(t('rejectNeedsNote'));
     setBusy(decision);
     setError('');
     try {
@@ -47,19 +49,19 @@ export default function Review() {
   return (
     <RoleGate role="doctor">
       <Screen>
-        {scan.is_demo ? <Banner kind="warning" text="DEMO MODE — AI output is simulated." /> : null}
+        {scan.is_demo ? <Banner kind="warning" text={t('demoShort')} /> : null}
 
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={s.patient}>{scan.patient.name}{scan.patient.age ? `, ${scan.patient.age} y` : ''}</Text>
+            <Text style={s.patient}>{scan.patient.name}{scan.patient.age ? `, ${t('years', { n: scan.patient.age })}` : ''}</Text>
             <StatusBadge status={scan.status} />
           </Row>
-          <Text style={s.muted}>{eyeLabel(scan.eye)} · {formatDate(scan.created_at)}</Text>
-          <SectionLabel>Medical history</SectionLabel>
-          <Text style={s.body}>{scan.patient_medical_history || 'Not provided.'}</Text>
+          <Text style={s.muted}>{t(eyeKey(scan.eye))} · {formatDate(scan.created_at, lang)}</Text>
+          <SectionLabel>{t('medicalHistory')}</SectionLabel>
+          <Text style={s.body}>{scan.patient_medical_history || t('notProvided')}</Text>
           {scan.patient_notes ? (
             <>
-              <SectionLabel>Patient's note</SectionLabel>
+              <SectionLabel>{t('patientNote')}</SectionLabel>
               <Text style={s.body}>{scan.patient_notes}</Text>
             </>
           ) : null}
@@ -67,7 +69,7 @@ export default function Review() {
 
         <Card><ScanImage scan={scan} /></Card>
 
-        <SectionLabel>AI result</SectionLabel>
+        <SectionLabel>{t('aiResult')}</SectionLabel>
         <Card>
           <Row style={{ marginBottom: space.md }}>
             <LabelPill label={scan.predicted_label} />
@@ -76,7 +78,7 @@ export default function Review() {
           <ProbabilityBars probabilities={scan.probabilities} highlight={scan.predicted_label} />
         </Card>
 
-        <SectionLabel>Your diagnosis</SectionLabel>
+        <SectionLabel>{t('yourDiagnosis')}</SectionLabel>
         <Card>
           <View style={s.choices}>
             {Object.keys(scan.probabilities).map((name) => {
@@ -84,17 +86,17 @@ export default function Review() {
               const c = labelColors[name] ?? colors.primary;
               return (
                 <Pressable key={name} onPress={() => setLabel(name)} style={[s.choice, active && { borderColor: c, backgroundColor: c + '14' }]}>
-                  <Text style={[s.choiceText, active && { color: c }]}>{name}</Text>
+                  <Text style={[s.choiceText, active && { color: c }]}>{tr(name)}</Text>
                 </Pressable>
               );
             })}
           </View>
-          {label !== scan.predicted_label ? <Banner kind="warning" text={`You're changing the AI result to “${label}”.`} /> : null}
-          <Input label="Notes for the patient" value={notes} onChangeText={setNotes} multiline placeholder="Findings, advice, follow-up…" />
+          {label !== scan.predicted_label ? <Banner kind="warning" text={t('changingTo', { label: tr(label) })} /> : null}
+          <Input label={t('notesForPatient')} value={notes} onChangeText={setNotes} multiline placeholder={t('notesPatientPlaceholder')} />
           {error ? <Banner kind="error" text={error} /> : null}
-          <Button title="Confirm diagnosis" icon="checkmark" onPress={() => submit('confirmed')} loading={busy === 'confirmed'} disabled={!!busy} />
+          <Button title={t('confirmDiagnosis')} icon="checkmark" onPress={() => submit('confirmed')} loading={busy === 'confirmed'} disabled={!!busy} />
           <View style={{ height: space.sm }} />
-          <Button title="Reject scan (bad image / retake)" icon="close" variant="outline" onPress={() => submit('rejected')} loading={busy === 'rejected'} disabled={!!busy} />
+          <Button title={t('rejectScan')} icon="close" variant="outline" onPress={() => submit('rejected')} loading={busy === 'rejected'} disabled={!!busy} />
         </Card>
       </Screen>
     </RoleGate>
