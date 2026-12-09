@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { api, getServerUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -9,7 +9,7 @@ import { colors } from '@/lib/theme';
 import { Banner, Button, Card, Input, LangToggle, Screen, SectionLabel, Title } from './ui';
 
 export function ProfileView() {
-  const { user, setUser, logout } = useAuth();
+  const { user, setUser, logout, switchAccount } = useAuth();
   const { t } = useI18n();
   const [name, setName] = useState(user?.name ?? '');
   const [age, setAge] = useState(user?.age ? String(user.age) : '');
@@ -61,7 +61,9 @@ export function ProfileView() {
       <SectionLabel>{t('language')}</SectionLabel>
       <LangToggle />
       <SectionLabel>{t('session')}</SectionLabel>
-      <Button title={t('logOut')} variant="outline" icon="log-out-outline" onPress={logout} />
+      <Button title={t('switchAccount')} variant="outline" icon="people-outline" onPress={switchAccount} />
+      <View style={{ height: 8 }} />
+      <Button title={t('logOut')} variant="ghost" icon="log-out-outline" onPress={logout} />
       <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 16 }}>{t('serverLabel', { url: getServerUrl() })}</Text>
     </Screen>
   );

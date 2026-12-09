@@ -9,7 +9,7 @@ const LANG_KEY = 'ocuscan.lang';
 
 const en = {
   appName: 'OcuScan',
-  tagline: 'AI-assisted eye disease screening from retina images',
+  tagline: 'AI-assisted screening for eye diseases',
   email: 'Email',
   password: 'Password',
   logIn: 'Log in',
@@ -151,6 +151,13 @@ const en = {
   saved: 'Saved.',
   session: 'Session',
   logOut: 'Log out',
+  savedAccounts: 'Saved accounts on this device',
+  tapToContinue: 'Tap to continue',
+  needsPassword: 'Enter password to continue',
+  sessionExpired: 'Please enter your password to continue.',
+  orUseAnother: 'Or log in with another account',
+  switchAccount: 'Switch account',
+  removeAccount: 'Remove from this device',
   serverLabel: 'Server: {url}',
   restartForDirection: 'Close and reopen the app to switch the layout direction.',
 
@@ -187,7 +194,7 @@ export type Key = keyof typeof en;
 
 const ar: Record<Key, string> = {
   appName: 'OcuScan',
-  tagline: 'فحص أمراض العين بالذكاء الاصطناعي من صور الشبكية',
+  tagline: 'كشف أمراض العيون بالذكاء الاصطناعي',
   email: 'البريد الإلكتروني',
   password: 'كلمة المرور',
   logIn: 'تسجيل الدخول',
@@ -329,6 +336,13 @@ const ar: Record<Key, string> = {
   saved: 'تم الحفظ.',
   session: 'الجلسة',
   logOut: 'تسجيل الخروج',
+  savedAccounts: 'الحسابات المحفوظة على هذا الجهاز',
+  tapToContinue: 'اضغط للمتابعة',
+  needsPassword: 'أدخل كلمة المرور للمتابعة',
+  sessionExpired: 'من فضلك أدخل كلمة المرور للمتابعة.',
+  orUseAnother: 'أو سجّل الدخول بحساب آخر',
+  switchAccount: 'تبديل الحساب',
+  removeAccount: 'إزالة من هذا الجهاز',
   serverLabel: 'الخادم: {url}',
   restartForDirection: 'أغلق التطبيق وافتحه مرة أخرى لتغيير اتجاه الواجهة.',
 

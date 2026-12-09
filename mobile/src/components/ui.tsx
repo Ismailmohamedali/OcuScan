@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ReactNode } from 'react';
+import { type ComponentRef, forwardRef, ReactNode } from 'react';
 import {
   ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Text,
   TextInput, TextInputProps, View, ViewStyle,
@@ -70,11 +70,12 @@ const buttonVariants = {
   ghost: { box: { backgroundColor: 'transparent' }, text: { color: colors.primary } },
 };
 
-export function Input({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
+export const Input = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; error?: string }>(function Input({ label, error, ...props }, ref) {
   return (
     <View style={{ marginBottom: space.md }}>
       <Text style={styles.inputLabel}>{label}</Text>
       <TextInput
+        ref={ref}
         placeholderTextColor="#9AAAB3"
         style={[styles.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }, error && { borderColor: colors.danger }]}
         {...props}
@@ -82,7 +83,7 @@ export function Input({ label, error, ...props }: TextInputProps & { label: stri
       {error ? <Text style={styles.fieldError}>{error}</Text> : null}
     </View>
   );
-}
+});
 
 export function Badge({ text, color, bg }: { text: string; color: string; bg: string }) {
   return (
